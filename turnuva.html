@@ -81,7 +81,7 @@ header span{font-size:13px;color:var(--muted)}
 .facts .v{font-weight:600}
 .seats{display:grid;gap:8px}
 .seat-row{display:flex;flex-wrap:wrap;gap:10px}
-.tbl{display:grid;grid-template-columns:repeat(2,14px);gap:4px;padding:6px;border-radius:9px;background:var(--surface-2)}
+.tbl{display:grid;grid-template-columns:repeat(var(--c,2),14px);gap:4px;padding:6px;border-radius:9px;background:var(--surface-2)}
 .tbl.pairs{grid-template-columns:repeat(2,14px)}
 .seat{width:14px;height:14px;border-radius:50%;border:2px solid var(--lemon);background:transparent}
 .seat.taken{background:var(--lemon);border-color:var(--lemon)}
@@ -133,14 +133,14 @@ input[type=email]:focus{border-color:var(--leaf);outline:none;box-shadow:0 0 0 3
 .stage .lab{font-weight:700;font-size:14px}
 .stage .tm{font-family:var(--mono);font-size:12px;color:var(--muted)}
 .mini{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
-.mt{display:grid;grid-template-columns:repeat(2,6px);gap:2px;padding:3px;border-radius:4px;background:var(--surface)}
+.mt{display:grid;grid-template-columns:repeat(var(--c,2),6px);gap:2px;padding:3px;border-radius:4px;background:var(--surface)}
 .mt i{width:6px;height:6px;border-radius:50%;background:var(--lemon)}
 .funnel{display:flex;align-items:center;gap:10px;justify-content:center;font-size:13px;color:var(--muted);font-weight:600}
 .funnel::before,.funnel::after{content:"";height:1.5px;flex:1;background:var(--line)}
 .stage.final{background:var(--leaf-soft);grid-template-columns:auto auto auto;justify-content:center;align-items:center;column-gap:14px;padding:14px}
 .stage.final .txt{display:grid;gap:2px;text-align:left}
 .stage.final .lab{color:var(--leaf);font-size:16px}
-.stage.final .mt{background:var(--surface);padding:5px;gap:4px;grid-template-columns:repeat(2,10px)}
+.stage.final .mt{background:var(--surface);padding:5px;gap:4px;grid-template-columns:repeat(var(--c,2),10px)}
 .stage.final .mt i{width:10px;height:10px;background:var(--leaf)}
 .pts{display:flex;flex-wrap:wrap;gap:6px}
 .pt{display:flex;gap:6px;align-items:baseline;padding:5px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px}
@@ -186,9 +186,9 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwGLh201zCVNXYzAczp3
    Pair events and qualifier nights (ids starting with "heavy") use their own text below. */
 const FORMAT = {
   rounds: 3,          // qualifying rounds
-  tableSize: 4,       // players per table in the qualifying rounds
+  tableSize: 5,       // players per table in the qualifying rounds
   pairsTableSize: 5,  // players per table at pair events
-  finalists: 4,       // players at the final table
+  finalists: 5,       // players at the final table
   roundStart: [30, 90, 150], // 1st, 2nd, 3rd round start: 14:00, 15:00, 16:00 for a 13:30 start
   finalStart: 225,    // final: 17:15
   end: 285            // awards / end: about 18:15
@@ -255,13 +255,13 @@ $("#picker").addEventListener("click", e => {
 });
 
 function seatsHtml(ev){
-  const per = ev.pairs ? 2 : 4;
+  const per = ev.pairs ? 2 : FORMAT.tableSize;
   const groups = Math.ceil(ev.capacity / per);
   let html = "", n = 0;
   for(let g = 0; g < groups; g++){
     let s = "";
     for(let i = 0; i < per && n < ev.capacity; i++, n++) s += `<span class="seat${n < ev.taken ? " taken" : ""}"></span>`;
-    html += `<span class="tbl${ev.pairs ? " pairs" : ""}">${s}</span>`;
+    html += `<span class="tbl${ev.pairs ? " pairs" : ""}" style="--c:${per > 4 ? 3 : 2}">${s}</span>`;
   }
   return `<div class="seats" aria-label="${ev.taken} dolu, ${ev.left} boş">
     <div class="seat-row" aria-hidden="true">${html}</div>
@@ -336,7 +336,7 @@ function tAt(hhmm){
   return `${hhmm}'${suf}`;
 }
 function addMin(hhmm, m){ const x = /^(\d{1,2}):(\d{2})/.exec(hhmm || ""); if(!x) return ""; const t = (+x[1]) * 60 + (+x[2]) + m; return String(Math.floor(t / 60) % 24).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); }
-function miniTables(n, per){ let h = ""; for(let i = 0; i < n; i++){ h += `<span class="mt">${"<i></i>".repeat(Math.min(per, 4))}</span>`; } return `<span class="mini" aria-hidden="true">${h}</span>`; }
+function miniTables(n, per){ let h = ""; for(let i = 0; i < n; i++){ h += `<span class="mt" style="--c:${per > 4 ? 3 : 2}">${"<i></i>".repeat(per)}</span>`; } return `<span class="mini" aria-hidden="true">${h}</span>`; }
 function pointsFor(n){ const a = []; for(let i = 0; i < n; i++) a.push(i === 0 ? n : Math.max(0, n - 1 - i)); return a; }
 const trophy = `<svg width="34" height="34" viewBox="0 0 26 26" aria-hidden="true"><path d="M5 5h16v4a8 8 0 0 1-16 0z" fill="var(--lemon)"/><path d="M5 7H2.5a3 3 0 0 0 3 4M21 7h2.5a3 3 0 0 1-3 4" fill="none" stroke="var(--lemon)" stroke-width="1.6"/><rect x="11" y="16" width="4" height="4" fill="var(--lemon)"/><rect x="8" y="20" width="10" height="2.6" rx="1" fill="var(--leaf)"/></svg>`;
 
@@ -366,16 +366,16 @@ function howHtml(ev){
   }
 
   const roundTiles = Array.from({length: F.rounds}, (_, i) =>
-    `<div class="stage"><span class="lab">${i + 1}. Tur${miniTables(tables, per)}</div>`).join("");
+    `<div class="stage"><span class="lab">${i + 1}. Tur</span><span class="tm">${esc(at(F.roundStart[i] ?? (30 + i * 60)))}</span>${miniTables(tables, per)}</div>`).join("");
   const finalLabel = pairs ? `En iyi ${Math.floor(F.finalists / 2)} takım` : `En yüksek puanlı ${F.finalists} oyuncu`;
 
   return `<section class="how" aria-labelledby="how-h">
     <h2 id="how-h">Turnuva nasıl işler?</h2>
     <div class="flow" style="--n:${F.rounds}">${roundTiles}</div>
     <div class="funnel">${esc(finalLabel)}</div>
-    <div class="stage final">${trophy}${miniTables(1, F.finalists)}<span class="txt"><span class="lab">Final</span><span class="tm"> · ${F.finalists} kişilik masa</span></span></div>
+    <div class="stage final">${trophy}${miniTables(1, F.finalists)}<span class="txt"><span class="lab">Final</span><span class="tm">${esc(at(F.finalStart))}  ${F.finalists} kişilik masa</span></span></div>
     <div>
-      <p class="sub">Her oyundan sonra masadaki sıralamana göre puan alırsınız</p>
+      <p class="sub">Her oyundan sonra masadaki sıralamanıza göre puan alırsınız.</p>
       <div class="pts">${ptsChips(per)}</div>
     </div>
     <ul class="rules">
