@@ -366,7 +366,7 @@ function howHtml(ev){
   }
 
   const roundTiles = Array.from({length: F.rounds}, (_, i) =>
-    `<div class="stage"><span class="lab">${i + 1}. Tur</span><span class="tm">${esc(at(F.roundStart[i] ?? (30 + i * 60)))}</span>${miniTables(tables, per)}</div>`).join("");
+    `<div class="stage"><span class="lab">${i + 1}. Tur</span><span class="tm">${esc(at(F.roundStart[i] ?? (i * 60)))}</span>${miniTables(tables, per)}</div>`).join("");
   const finalLabel = pairs ? `En iyi ${Math.floor(F.finalists / 2)} takım` : `En yüksek puanlı ${F.finalists} oyuncu`;
 
   return `<section class="how" aria-labelledby="how-h">
